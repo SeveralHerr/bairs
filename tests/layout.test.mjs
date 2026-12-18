@@ -170,7 +170,7 @@ test('card faces: classic pips and both indices on roomy cards, one big pip on s
         const f = c.querySelector('.f'), [c1, c2] = f.querySelectorAll('.c');
         const pips = [...f.querySelectorAll('.pips i')].filter(vis).map(box);
         return { id: deck[i], w: f.getBoundingClientRect().width, f: box(f), c1: box(c1), c2: vis(c2) ? box(c2) : null, pips,
-          mid: vis(f.querySelector('.m')), orn: vis(f.querySelector('.orn')), two: vis(f.querySelector('.fc .two')), one: vis(f.querySelector('.fc .one')) };
+          mid: vis(f.querySelector('.m')), orn: vis(f.querySelector('.orn')), two: vis(f.querySelector('.fc .end2')), one: vis(f.querySelector('.fc .end1')) };
       });
     });
     const inside = (a, f) => a.x >= f.x - 0.5 && a.r <= f.r + 0.5 && a.y >= f.y - 0.5 && a.b <= f.b + 0.5;

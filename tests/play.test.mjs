@@ -152,6 +152,7 @@ test('a worse game keeps the old best; a better one flashes New best', async () 
   await page.waitForSelector('#winOv:not([hidden])', { timeout: 8000 });
   assert.ok(await page.locator('#nbT').isVisible(), 'fewer turns than 9: a new best');
   assert.ok(await page.locator('#nbM').isHidden(), 'slower than 1 ms: no time record');
+  assert.match(await text(page, '#winBest'), /Best on Easy: 8 turns · 0:00 \(was 9 · 0:00\)/, 'the old best is shown beside the new one');
   const best = JSON.parse(await page.evaluate(k => localStorage.getItem(k), KEY)).best;
   assert.deepEqual(best.easy, { turns: 8, ms: 1 });
   assert.deepEqual(errors, []);

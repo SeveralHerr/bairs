@@ -68,7 +68,7 @@ svg.px{shape-rendering:crispEdges}
 /* a small card: corner index + one pip, or a framed court figure (one end) */
 .fc{position:absolute;left:26%;right:10%;top:31%;bottom:7%;border-radius:3px;background:#fffaf0;box-shadow:0 0 0 2px currentColor;display:grid;place-items:center;overflow:hidden}
 .fc svg{width:100%;height:100%}
-.fc .two,.pips{display:none}
+.fc .end2,.pips{display:none}
 /* a roomy card (most boards on desktop, small boards on phones): a classic face. Corner index top left and
    upside down bottom right, number cards with their pips laid out like a real pack (the lower half upside
    down), a big framed Ace, and a double-ended court figure. */
@@ -85,9 +85,13 @@ svg.px{shape-rendering:crispEdges}
   .pips i.dn{transform:translate(-50%,-50%) rotate(180deg)}
   .pips svg{width:100%;height:100%;display:block}
   .fc{left:24%;right:24%;top:9%;bottom:9%}
-  .fc .one{display:none}.fc .two{display:block}
+  .fc .end1{display:none}.fc .end2{display:block}
 }
-.b{border:3px solid var(--paper);background:radial-gradient(circle,#ffd36b 0 13%,#5b2a9a 14% 20%,transparent 21%),repeating-linear-gradient(45deg,#4a35a0 0 4px,#6a4fd0 4px 8px)}
+.b{border:3px solid var(--paper);background:radial-gradient(ellipse at center,transparent 45%,rgba(30,16,70,.35)),repeating-linear-gradient(45deg,#4a35a0 0 4px,#6a4fd0 4px 8px)}
+/* the back: a thin gold frame inside the border and a pixel medallion, like the back of a real pack */
+.b::before{content:"";position:absolute;inset:7%;border:max(1px,calc(var(--cw)*.022)) solid rgba(255,211,107,.5);border-radius:calc(var(--cw)*.06)}
+.b .bk{position:absolute;left:50%;top:50%;width:calc(var(--cw)*.44);aspect-ratio:1;transform:translate(-50%,-50%);display:block;filter:drop-shadow(0 calc(var(--cw)*.02) 0 rgba(0,0,0,.35))}
+.b .bk svg{width:100%;height:100%;display:block}
 /* the grid: tap targets, the keyboard ring, a pair found (pop + gold), a miss (shake + red), gone to the pile */
 #grid .card{cursor:pointer}
 #grid .card.up,#grid .card.taken{cursor:default}
@@ -176,7 +180,7 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:2px;border
 .help b{font-weight:400;color:#fff}
 .help ul{margin:4px 0;padding-left:20px}
 .house{display:inline-block;font:11px Silkscreen,monospace;background:#4b4f75;color:#ffd36b;padding:2px 5px 3px;border-radius:4px;vertical-align:2px;margin-right:4px}
-.gal{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;--cw:46px}
+.gal{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;--cw:68px}
 .gal figure{margin:0;display:flex;flex-direction:column;align-items:center;font-size:16px;line-height:1;color:#d7d0f5}
 .gal .two{display:flex;gap:5px;margin-bottom:6px}
 .gal .card{position:relative}
@@ -359,7 +363,7 @@ const COURT={
   Q:['...g.g.g...','...ggggg...','..hh#g#hh..','.hhssssshh.','.hsosssosh.','.hsssssssh.','.hhssosshh.','hh##sss##hh','h#########h'],
   J:['..#######..','.#########.','.ggggggggg.','..hsssssh..','..sosssos..','..sssssss..','..sssosss..','...#sss#...','.####g####.']
 };
-const PXC={g:'#d9a21b',s:'#f3c99c',h:'#6b3e1f',o:'#202638'};
+const PXC={g:'#d9a21b',s:'#f3c99c',h:'#6b3e1f',o:'#202638',y:'#ffd36b',p:'#2a1f5c',m:'#8a6cf0'};
 function pixSvg(rows){
   const paths={};
   rows.forEach((r,y)=>[...r].forEach((ch,x)=>{if(ch!=='.'&&ch!==' ')paths[ch]=(paths[ch]||'')+`M${x} ${y}h1v1h-1z`}));
@@ -372,10 +376,12 @@ const COURTSVG=Object.fromEntries(Object.entries(COURT).map(([k,rows])=>{
 // the Ace's ornament: a ring of gold pixels around the big pip
 const ORN=(()=>{let d='';for(let k=0;k<16;k++){const a=k/16*Math.PI*2,x=Math.round(8+7*Math.cos(a)),y=Math.round(8+7*Math.sin(a));d+=`M${x} ${y}h1v1h-1z`}
   return `<svg class="orn px" viewBox="0 0 17 17" aria-hidden="true"><path d="${d}"/></svg>`})();
+// the back's medallion: a gold-edged diamond with a gold heart, in pixels
+const BACKSVG=(()=>{const rows=[];for(let y=0;y<11;y++){let r='';for(let x=0;x<11;x++){const d=Math.abs(x-5)+Math.abs(y-5);r+=d>5?'.':d===5?'y':d===4?'p':d<=1?'y':d===2?'p':'m'}rows.push(r)}return pixSvg(rows)})();
 function faceHTML(id){
   const d=B.describe(id),s=SUITSVG[d.suit],idx=`${d.rank}${s}`,t=d.rank==='10'?' ten':'';
   let mid;
-  if('JQK'.includes(d.rank))mid=`<div class="fc"><div class="one">${COURTSVG[d.rank].one}</div><div class="two">${COURTSVG[d.rank].two}</div></div>`;
+  if('JQK'.includes(d.rank))mid=`<div class="fc"><div class="end1">${COURTSVG[d.rank].one}</div><div class="end2">${COURTSVG[d.rank].two}</div></div>`;
   else if(d.rank==='A')mid=`<i class="m ace">${ORN}${s}</i>`;
   else{
     const pips=PIPS[d.rank].map(([x,y])=>`<i${y>.5?' class="dn"':''} style="left:${PIP_X[0]+x*(PIP_X[1]-PIP_X[0])}%;top:${(PIP_Y[0]+y*(PIP_Y[1]-PIP_Y[0])).toFixed(1)}%">${s}</i>`).join('');
@@ -386,7 +392,7 @@ function faceHTML(id){
 // A card element; id is a card id ('QH') or 'back'. Face-down cards still carry their face (it turns in 3D).
 function cardEl(id,up=true){
   const e=document.createElement('div');e.className='card'+(up?' up':'');
-  e.innerHTML=`<div class="in">${id==='back'?'':faceHTML(id)}<div class="b"></div></div>`;
+  e.innerHTML=`<div class="in">${id==='back'?'':faceHTML(id)}<div class="b"><i class="bk">${BACKSVG}</i></div></div>`;
   if(id!=='back'&&up)e.setAttribute('aria-label',B.describe(id).name);
   return e;
 }
@@ -650,7 +656,7 @@ function showWin(e){
   $('winSub').textContent=st===3?'Sharp memory!':st===2?'Nicely remembered.':'Every pair found.';
   $('nbT').hidden=!nbT||!prev;$('nbM').hidden=!nbM||!prev;
   $('wStreak').textContent=e.bestStreak??S.bestStreak;
-  const bb=best[size];$('winBest').textContent=`Best on ${SIZE_NAME[size]}: ${bb.turns} turns · ${fmt(bb.ms)}${prev?'':' (your first clear)'}`;
+  const bb=best[size];$('winBest').textContent=`Best on ${SIZE_NAME[size]}: ${bb.turns} turns · ${fmt(bb.ms)}${!prev?' (your first clear)':nbT||nbM?` (was ${prev.turns} · ${fmt(prev.ms)})`:''}`;
   countT.forEach(clearInterval);countT=[];
   const tN=e.turns,tEl=$('wTurns'),mEl=$('wTime');
   if(instant||reduce){tEl.textContent=tN;mEl.textContent=fmt(ms)}

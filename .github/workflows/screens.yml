@@ -1,0 +1,61 @@
+name: Screenshots
+
+# Takes the README screenshot (docs/desktop.jpg) and pushes it to the `screenshots` branch, to be
+# checked and copied into docs/ on main. Runs by hand, or when the screenshot script changes.
+# The build job runs npm with a read-only token; only the push job can write, and it runs no npm.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/screens.mjs]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run screens
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshot
+          path: docs/desktop.jpg
+          if-no-files-found: error
+
+  push:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: screenshot
+          path: ${{ runner.temp }}/shot
+      - name: Push to the screenshots branch
+        env:
+          SHOT: ${{ runner.temp }}/shot/desktop.jpg
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan screenshots
+          git rm -rq --cached .
+          mkdir -p docs
+          test -f "$SHOT"
+          cp "$SHOT" docs/desktop.jpg
+          git add -f docs/desktop.jpg
+          git commit -qm "Screenshot for ${GITHUB_SHA::7}"
+          git push -f origin screenshots

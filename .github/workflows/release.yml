@@ -1,0 +1,50 @@
+name: Release
+
+# Releases the version in package.json when it has no release yet.
+# Runs on pushes to main (bump the version to release) and on pushed v* tags.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    # The token goes only to the two steps that call gh, never to npm install or the tests.
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Pick version
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then tag="$GITHUB_REF_NAME"; else tag="v$(node -p "require('./package.json').version")"; fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "exists=true" >> "$GITHUB_OUTPUT"; echo "$tag is already released"; else echo "exists=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.ver.outputs.exists == 'false'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.ver.outputs.exists == 'false'
+        run: npm ci && npx playwright install --with-deps chromium && npm test && npm run build
+      - if: steps.ver.outputs.exists == 'false'
+        name: Package and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          cp dist/index.html "blip-7-${TAG}.html"
+          (cd dist && zip -r "../blip-7-${TAG}.zip" .)
+          gh release create "$TAG" "blip-7-${TAG}.html" "blip-7-${TAG}.zip" \
+            --target "$GITHUB_SHA" --title "Blip 7 $TAG" --generate-notes

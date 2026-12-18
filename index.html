@@ -95,6 +95,8 @@ svg.px{shape-rendering:crispEdges}
 /* the grid: tap targets, the keyboard ring, a pair found (pop + gold), a miss (shake + red), gone to the pile */
 #grid .card{cursor:pointer}
 #grid .card.up,#grid .card.taken{cursor:default}
+#grid .card:not(.up) .in{transition:transform .38s cubic-bezier(.3,1.35,.5,1),scale .09s ease-out}
+#grid .card:not(.up):active .in{scale:.93} /* a press you can feel before it turns */
 @media (hover:hover){#grid .card:not(.up):hover .b{filter:brightness(1.15)}#grid .card:not(.up):hover{translate:0 -3px}}
 #grid .card{transition:left .28s cubic-bezier(.25,1.4,.45,1),top .28s,width .28s,height .28s,translate .12s}
 .card.kf::after{content:"";position:absolute;inset:-5px;border-radius:calc(var(--cw)*.17);box-shadow:0 0 0 3px var(--gold),0 0 12px 2px rgba(255,211,107,.6);pointer-events:none;animation:kring 1s ease-in-out infinite alternate}
@@ -237,7 +239,7 @@ input[type=range]:focus-visible{outline:3px solid #fff;outline-offset:2px;border
     <h1 id="logo"></h1>
     <p class="sub">Turn up two. Find the pairs.</p>
     <div class="row">
-      <button id="contBtn" style="--c:var(--green)" hidden>Continue</button>
+      <button id="contBtn" style="--c:var(--green)" hidden>Continue<span class="rec" id="contRec"></span></button>
       <button id="playBtn" style="--c:var(--blue)">New game</button>
     </div>
     <p class="lbl">Board</p>
@@ -540,7 +542,7 @@ function flyOut(el,to,delay=0){
   Object.assign(g.style,{position:'fixed',left:a.x+'px',top:a.y+'px',zIndex:56,margin:0,pointerEvents:'none',transition:'none'});
   document.body.appendChild(g);
   const dx=r.x+r.width/2-(a.x+a.width/2),dy=r.y+r.height/2-(a.y+a.height/2),s=Math.min(1,r.height/a.height*.8);
-  g.animate([{transform:'none'},{transform:`translate(${dx*.25}px,${dy*.25-30}px) scale(1.1) rotate(-8deg)`,offset:.3},{transform:`translate(${dx}px,${dy}px) scale(${s}) rotate(14deg)`,opacity:.4}],
+  g.animate([{transform:'none'},{transform:`translate(${dx*.25}px,${dy*.25-30}px) scale(1.1) rotate(-8deg)`,offset:.3},{transform:`translate(${dx*.92}px,${dy*.92}px) scale(${s*1.15}) rotate(12deg)`,opacity:1,offset:.82},{transform:`translate(${dx}px,${dy}px) scale(${s*.7}) rotate(14deg)`,opacity:0}],
     {duration:reduce?250:560,delay,easing:'cubic-bezier(.45,0,.3,1)',fill:'backwards'}).finished.then(()=>g.remove(),()=>g.remove());
 }
 function popAt(x,y,text,bg,cls){if(instant)return;const d=document.createElement('div');d.className='pop'+(cls?' '+cls:'');d.textContent=text;if(bg)d.style.background=bg;d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),cls?1800:1150)}
@@ -732,6 +734,7 @@ for(const id of['askOv','optOv','helpOv'])$(id).addEventListener('pointerdown',e
 const live=()=>!!S&&!S.won;
 function showTitle(){
   $('contBtn').hidden=!live();
+  if(live())$('contRec').textContent=`${SIZE_NAME[S.size]} · ${pairsTaken()}/${S.cards.length/2} pairs`;
   $('playBtn').style.setProperty('--c',live()?'#4b4f75':'var(--blue)');
   $('playBtn').textContent=live()?'New game':'Play';
   for(const bt of $('sizeSeg').children){const sz=bt.dataset.size,bb=best[sz];

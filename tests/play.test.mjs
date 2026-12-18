@@ -168,6 +168,7 @@ test('a game in progress is saved and resumes after a reload, the miss still sho
   await page.reload();
   await page.waitForFunction(() => !!window.__bairs);
   assert.ok(await page.locator('#contBtn').isVisible(), 'Continue is offered');
+  assert.equal(await text(page, '#contRec'), 'Easy · 1/8 pairs', 'Continue names the board and how far along it is');
   assert.deepEqual(await state(page), before, 'the saved state is the one that was playing');
   await page.click('#contBtn');
   assert.ok(await page.locator('#title').isHidden());

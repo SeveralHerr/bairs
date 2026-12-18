@@ -26,7 +26,7 @@ jobs:
       - run: npm run build
       - uses: actions/upload-artifact@v7
         with:
-          name: blip-7
+          name: bairs
           path: dist/
       - run: npm run screens
       - uses: actions/upload-artifact@v7

@@ -12,7 +12,7 @@ before(() => execFileSync('node', ['scripts/build.mjs']));
 test('the built page carries the rules inline and its version', () => {
   const html = readFileSync('dist/index.html', 'utf8');
   assert.ok(!html.includes('src="engine.js"'), 'no separate rules file to fetch');
-  assert.equal(html.split('root.Blip7 =').length, 2, 'the rules appear once');
+  assert.equal(html.split('root.Bairs =').length, 2, 'the rules appear once');
   assert.ok(html.includes(`<meta name="version" content="${pkg.version}">`));
   assert.ok(!/<script[^>]+src="https?:/.test(html), 'nothing loaded from other sites');
 });
@@ -26,13 +26,13 @@ test('every inline script in the built page parses', () => {
 
 test('the service worker cache name follows the version and the game', () => {
   const sw = readFileSync('dist/sw.js', 'utf8');
-  assert.match(sw, new RegExp(`blip7-${pkg.version.replace(/\./g, '\\.')}-[0-9a-f]{8}`));
+  assert.match(sw, new RegExp(`bairs-${pkg.version.replace(/\./g, '\\.')}-[0-9a-f]{8}`));
   assert.ok(!sw.includes('__VERSION__'));
 });
 
 test('the manifest and its icons are in place', () => {
   const m = JSON.parse(readFileSync('dist/manifest.webmanifest', 'utf8'));
-  assert.equal(m.name, 'Blip 7');
+  assert.equal(m.name, 'Bairs');
   assert.ok(m.icons.some(i => i.sizes === '512x512' && i.purpose === 'maskable'));
   for (const i of m.icons) {
     const file = 'dist/' + i.src.replace(/^\.\//, '');

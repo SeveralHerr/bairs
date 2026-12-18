@@ -1,8 +1,8 @@
 {
-  "name": "blip-7",
+  "name": "bairs",
   "version": "1.0.0",
   "private": true,
-  "description": "Push-your-luck card game against bots with a pixel/CRT look and a synth soundtrack, in one HTML file.",
+  "description": "Concentration, the classic memory pairs card game, solo, with a pixel/CRT look and a synth soundtrack, in one HTML file.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

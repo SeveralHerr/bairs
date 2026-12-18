@@ -1,5 +1,5 @@
 // Offline support. The build replaces __VERSION__ so each release gets a fresh cache.
-const CACHE = 'blip7-__VERSION__';
+const CACHE = 'bairs-__VERSION__';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
   'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 const FONTS = /^fonts\.(googleapis|gstatic)\.com$/;
@@ -14,7 +14,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('blip7-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('bairs-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

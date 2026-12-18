@@ -1,7 +1,7 @@
 {
-  "name": "Blip 7",
-  "short_name": "Blip 7",
-  "description": "Push-your-luck card game against bots, with a pixel-art look and a synth soundtrack.",
+  "name": "Bairs",
+  "short_name": "Bairs",
+  "description": "Concentration, the classic memory pairs card game: turn up two cards, find every pair. Pixel-art look and a synth soundtrack.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -44,7 +44,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          cp dist/index.html "blip-7-${TAG}.html"
-          (cd dist && zip -r "../blip-7-${TAG}.zip" .)
-          gh release create "$TAG" "blip-7-${TAG}.html" "blip-7-${TAG}.zip" \
-            --target "$GITHUB_SHA" --title "Blip 7 $TAG" --generate-notes
+          cp dist/index.html "bairs-${TAG}.html"
+          (cd dist && zip -r "../bairs-${TAG}.zip" .)
+          gh release create "$TAG" "bairs-${TAG}.html" "bairs-${TAG}.zip" \
+            --target "$GITHUB_SHA" --title "Bairs $TAG" --generate-notes

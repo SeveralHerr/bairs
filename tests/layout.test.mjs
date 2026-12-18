@@ -116,6 +116,10 @@ test('with no web fonts (offline, or a wider fallback font) every phone still fi
       assert.ok(r.y >= 0 && r.b <= h + 0.5, `${w}x${h}: ${sel} fits on screen`);
       for (const b of await page.locator('#title button:visible').all()) assert.ok(await b.evaluate(e => e.scrollWidth <= e.clientWidth + 1), `${w}x${h}: a title button label fits`);
     }
+    // Windows' fallback font is narrower than Linux CI's, so this passed locally and failed in CI
+    // (Continue's board label at 320 px). A deliberately wide font makes Windows see what Linux sees.
+    await page.addStyleTag({ content: '*{font-family:Verdana,"DejaVu Sans",sans-serif !important;letter-spacing:.04em}' });
+    for (const b of await page.locator('#title button:visible').all()) assert.ok(await b.evaluate(e => e.scrollWidth <= e.clientWidth + 1), `${w}x${h}: a title button label fits a wide font (${await b.textContent()})`);
     assert.deepEqual(errors, []);
     await ctx.close();
   }

@@ -152,7 +152,11 @@ h1 span.gold{color:var(--gold)}
 .seg button{font-size:23px;--c:#4b4f75;line-height:1;padding:4px 4px 6px}
 .seg button.on{--c:var(--green)}
 .seg4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 8px}
-.rec{display:block;font-size:15px;line-height:1;margin-top:2px;color:#e6ffe9;opacity:.85}
+.rec{display:block;font-size:15px;line-height:1;margin-top:2px;color:#e6ffe9;opacity:.85;white-space:normal;overflow-wrap:anywhere}
+/* Narrow phones: Continue and New game stack, so a wide fallback font (Linux, offline) never clips the board label. */
+@media (max-width:400px){#title .row{flex-direction:column}}
+/* Short phones (SE): the rules blurb is in How to play, so the title drops it rather than clip it. */
+@media (max-height:620px){#title .hint.rules{display:none}}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}
 .stats div{position:relative;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 2px}
 .stats small{display:block;font-size:16px;color:#b6acdf}.stats b{font-size:29px;font-weight:400;font-variant-numeric:tabular-nums}

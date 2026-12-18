@@ -157,6 +157,7 @@ test('validState accepts every real state and rejects tampered saves', () => {
   assert.equal(tamper(st, s => { s.cards[0].at = 'down'; }), false, 'up list names a face-down card');
   assert.equal(tamper(st, s => { s.up = [6]; }), false, 'phantom up card');
   assert.equal(tamper(st, s => { s.up = [99, 100]; }), false);
+  assert.equal(tamper(play(easy(), flip(0)).state, s => { s.up = ['0']; }), false, 'string index (security review)');
   assert.equal(tamper(st, s => { s.turns = '5'; }), false);
   assert.equal(tamper(won, s => { s.won = true; }), false, 'won with cards face down');
   assert.equal(tamper(won, s => { s.cards.forEach(c => { c.at = 'taken'; }); s.taken = 16; }), false, 'all taken but not won');

@@ -61,7 +61,7 @@ function validState(st) {
     if (!st.cards.every(c => c.at === 'down' || c.at === 'up' || c.at === 'taken')) return false;
     if (![st.seed, st.turns, st.taken, st.streak, st.bestStreak].every(isCount) || typeof st.won !== 'boolean') return false;
     const upAt = st.cards.map((c, i) => c.at === 'up' ? i : -1).filter(i => i >= 0);
-    if (st.up.length > 2 || st.up.slice().sort((a, b) => a - b).join() !== upAt.join()) return false;
+    if (st.up.length > 2 || !st.up.every(Number.isInteger) || st.up.slice().sort((a, b) => a - b).join() !== upAt.join()) return false;
     if (st.up.length === 2 && rankOf(ids[st.up[0]]) === rankOf(ids[st.up[1]])) return false; // a pair is never left up
     const taken = st.cards.filter(c => c.at === 'taken');
     if (taken.length !== st.taken || st.won !== (st.taken === st.cards.length)) return false;

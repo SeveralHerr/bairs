@@ -37,13 +37,14 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // Icons, manifest and fonts: cache first, refreshed in the background.
+  // Icons, manifest and fonts: cache first, refreshed in the background. The font CSS is a CORS
+  // request, so only an ok copy is kept; font files (gstatic) may be opaque.
   const own = url.origin === location.origin && CORE_PATHS.has(url.pathname);
   const font = FONTS.test(url.hostname);
   if (own || font) {
     e.respondWith(caches.match(req).then(hit => {
       const net = fetch(req).then(res => {
-        if (res.ok || (font && res.type === 'opaque')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        if (res.ok || (font && res.type === 'opaque' && url.hostname !== 'fonts.googleapis.com')) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
         return res;
       }).catch(() => hit || Response.error());
       return hit || net;

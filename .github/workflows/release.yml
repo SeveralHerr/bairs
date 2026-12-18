@@ -2,6 +2,8 @@ name: Release
 
 # Releases the version in package.json when it has no release yet.
 # Runs on pushes to main (bump the version to release) and on pushed v* tags.
+# The build job runs npm with a read-only token; only the release job can write, and it runs no
+# npm, so a compromised dependency cannot touch what gets uploaded after the tests ran.
 on:
   push:
     branches: [main]
@@ -9,16 +11,20 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
-    # The token goes only to the two steps that call gh, never to npm install or the tests.
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.ver.outputs.tag }}
+      exists: ${{ steps.ver.outputs.exists }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -39,10 +45,28 @@ jobs:
       - if: steps.ver.outputs.exists == 'false'
         run: npm ci && npx playwright install --with-deps chromium && npm test && npm run build
       - if: steps.ver.outputs.exists == 'false'
-        name: Package and release
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: needs.build.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist
+      - name: Package and release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.ver.outputs.tag }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           cp dist/index.html "bairs-${TAG}.html"
           (cd dist && zip -r "../bairs-${TAG}.zip" .)

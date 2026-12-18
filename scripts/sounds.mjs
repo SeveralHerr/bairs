@@ -1,8 +1,8 @@
 // Re-encodes the sound effects from Kenney's CC0 packs and writes them into the SND block of index.html:
 // silence trimmed off both ends, a 4 ms fade-out, mono 64 kbps MP3, no tags. The game sounds come from
 // many packs, so they are also peak-normalised to -1 dBFS (SVOL then sets each level); the Casino Audio
-// card and chip sounds already match each other and are left at their own level.
-// A name ending in _1, _2... is one take of a sound the game picks at random (smp('place')).
+// card sounds already match each other and are left at their own level.
+// A name ending in _1, _2... is one take of a sound the game picks at random (smp('flip')).
 // CC0 only: the repo is public, so purchased audio never goes in here.
 //   KENNEY=D:/sound-mcp/sounds/kenney FFMPEG=path/to/ffmpeg node scripts/sounds.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -12,20 +12,18 @@ import { join } from 'node:path';
 const ROOT = process.env.KENNEY ?? 'D:/sound-mcp/sounds/kenney';
 const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
 const CASINO = 'Audio/Casino Audio/Audio', UI = 'Audio/Interface Sounds/Audio', DIGI = 'Audio/Digital Audio/Audio';
-const RETRO1 = 'Audio/Retro Sounds 1/Audio', RETRO2 = 'Audio/Retro Sounds 2/Audio';
+const RETRO2 = 'Audio/Retro Sounds 2/Audio';
 const JINGLE = 'Audio/Music Jingles/Audio (Retro)', DESERT = '2D assets/Desert Shooter Pack/Sounds';
 // name -> [pack folder, file]: what each sound is for is in the comment index.html keeps above SND.
 export const SOURCES = {
-  place_1: [CASINO, 'card-place-1.ogg'], place_2: [CASINO, 'card-place-2.ogg'],
-  place_3: [CASINO, 'card-place-3.ogg'], place_4: [CASINO, 'card-place-4.ogg'],
-  snap: [CASINO, 'card-shove-4.ogg'], deal: [CASINO, 'card-fan-1.ogg'], shuffle: [CASINO, 'card-shuffle.ogg'],
-  chip: [CASINO, 'chips-stack-1.ogg'], payout: [CASINO, 'chips-handle-5.ogg'],
-  fresh: [RETRO2, 'coin5.ogg'], action: [JINGLE, 'jingles-retro_08.ogg'], press: [DESERT, 'select-a.ogg'],
+  flip_1: [CASINO, 'card-slide-1.ogg'], flip_2: [CASINO, 'card-slide-2.ogg'], flip_3: [CASINO, 'card-slide-3.ogg'],
+  hide_1: [CASINO, 'card-place-1.ogg'], hide_2: [CASINO, 'card-place-2.ogg'],
+  take: [CASINO, 'card-shove-4.ogg'], deal: [CASINO, 'card-fan-1.ogg'], shuffle: [CASINO, 'card-shuffle.ogg'],
+  chip: [CASINO, 'chips-stack-1.ogg'],
+  match: [RETRO2, 'coin5.ogg'], streak: [DIGI, 'threeTone2.ogg'], miss: [UI, 'bong_001.ogg'],
+  win: [JINGLE, 'jingles-retro_04.ogg'], best: [JINGLE, 'jingles-retro_16.ogg'],
   ui: [UI, 'select_002.ogg'], tip: [UI, 'question_002.ogg'], tick: [DESERT, 'coin-a.ogg'],
-  turn: [UI, 'confirmation_001.ogg'], stay: [RETRO2, 'coin2.ogg'], bust: [RETRO1, 'lose5.ogg'],
-  freeze: [UI, 'glass_004.ogg'], triple: [DIGI, 'threeTone2.ogg'], life: [RETRO1, 'pickup3.ogg'],
-  blip7: [JINGLE, 'jingles-retro_16.ogg'], win: [JINGLE, 'jingles-retro_04.ogg'],
-  lose: [RETRO2, 'gameover3.ogg'], start: [DIGI, 'powerUp5.ogg'], no: [DESERT, 'error-a.ogg'],
+  start: [DIGI, 'powerUp5.ogg'], no: [DESERT, 'error-a.ogg'],
 };
 const TRIM = 'silenceremove=start_periods=1:start_threshold=-48dB,areverse,silenceremove=start_periods=1:start_threshold=-60dB,afade=t=in:d=0.004,areverse';
 

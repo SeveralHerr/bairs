@@ -41,12 +41,33 @@ function newGame({ size = 'medium', seed = 1, deck } = {}) {
   const pack = packFor(size);
   let order;
   if (deck) {
-    if (!Array.isArray(deck) || deck.length !== pack.length || [...deck].sort().join() !== [...pack].sort().join()) {
+    if (!Array.isArray(deck) || !deck.every(x => typeof x === 'string') || deck.length !== pack.length || [...deck].sort().join() !== [...pack].sort().join()) {
       throw new Error(`deck must be the ${size} pack (${pack.length} cards, each once)`);
     }
     order = deck.slice();
   } else order = shuffle(pack, seeded(seed));
   return { v: 1, size, seed: seed >>> 0, cards: order.map(id => ({ id, at: 'down' })), up: [], turns: 0, taken: 0, streak: 0, bestStreak: 0, won: false };
+}
+
+/* ---------- saved games ----------
+   A save comes back from localStorage, which any page on the shared github.io origin can write:
+   the page only resumes a state that passes this check, otherwise it deals a new game. */
+const isCount = n => Number.isInteger(n) && n >= 0;
+function validState(st) {
+  try {
+    if (!st || typeof st !== 'object' || st.v !== 1 || !Array.isArray(st.cards) || !Array.isArray(st.up)) return false;
+    const pack = packFor(st.size), ids = st.cards.map(c => c && c.id);
+    if (!ids.every(x => typeof x === 'string') || ids.slice().sort().join() !== pack.slice().sort().join()) return false;
+    if (!st.cards.every(c => c.at === 'down' || c.at === 'up' || c.at === 'taken')) return false;
+    if (![st.seed, st.turns, st.taken, st.streak, st.bestStreak].every(isCount) || typeof st.won !== 'boolean') return false;
+    const upAt = st.cards.map((c, i) => c.at === 'up' ? i : -1).filter(i => i >= 0);
+    if (st.up.length > 2 || st.up.slice().sort((a, b) => a - b).join() !== upAt.join()) return false;
+    if (st.up.length === 2 && rankOf(ids[st.up[0]]) === rankOf(ids[st.up[1]])) return false; // a pair is never left up
+    const taken = st.cards.filter(c => c.at === 'taken');
+    if (taken.length !== st.taken || st.won !== (st.taken === st.cards.length)) return false;
+    const byRank = {}; for (const c of taken) byRank[rankOf(c.id)] = (byRank[rankOf(c.id)] || 0) + 1;
+    return Object.values(byRank).every(n => n % 2 === 0) && st.turns >= st.taken / 2;
+  } catch { return false; }
 }
 
 /* ---------- the public moves ---------- */
@@ -99,7 +120,7 @@ function act(state, action) {
   return { state: st, events: ev };
 }
 
-const api = { SIZES, RANKS, SUITS, describe, seeded, newGame, pending, act, stars };
+const api = { SIZES, RANKS, SUITS, describe, seeded, newGame, pending, act, stars, validState };
 root.Bairs = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

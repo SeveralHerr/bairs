@@ -20,6 +20,7 @@ function check(st, where) {
   assert.ok(st.up.every(i => st.cards[i].at === 'up'), `${where}: up list points at up cards`);
   assert.equal(count('taken'), st.taken, `${where}: taken count`);
   assert.equal(st.taken % 2, 0, `${where}: taken is even`);
+  assert.ok(B.validState(st), `${where}: every reachable state passes validState`);
   const ranks = {};
   for (const c of st.cards) if (c.at === 'taken') { const r = rankOf(c.id); ranks[r] = (ranks[r] || 0) + 1; }
   assert.ok(Object.values(ranks).every(k => k % 2 === 0), `${where}: taken in same-rank pairs`);

@@ -145,3 +145,27 @@ test('the same seed lays the same board; different seeds differ', () => {
   const r = B.seeded(5), s = B.seeded(5);
   for (let k = 0; k < 50; k++) { const x = r(); assert.equal(x, s()); assert.ok(x >= 0 && x < 1); }
 });
+
+// Rules review 2026-12-18: a tampered save could pair a card with itself or show a phantom up card.
+test('validState accepts every real state and rejects tampered saves', () => {
+  let st = easy();
+  assert.ok(B.validState(st));
+  st = play(st, flip(0)).state; assert.ok(B.validState(JSON.parse(JSON.stringify(st))));
+  st = play(st, flip(2)).state; assert.ok(B.validState(st), 'a miss showing');
+  const won = B.newGame({ size: 'easy', deck: EASY });
+  const tamper = (base, f) => { const s = JSON.parse(JSON.stringify(base)); f(s); return B.validState(s); };
+  assert.equal(tamper(st, s => { s.cards[0].at = 'down'; }), false, 'up list names a face-down card');
+  assert.equal(tamper(st, s => { s.up = [6]; }), false, 'phantom up card');
+  assert.equal(tamper(st, s => { s.up = [99, 100]; }), false);
+  assert.equal(tamper(st, s => { s.turns = '5'; }), false);
+  assert.equal(tamper(won, s => { s.won = true; }), false, 'won with cards face down');
+  assert.equal(tamper(won, s => { s.cards.forEach(c => { c.at = 'taken'; }); s.taken = 16; }), false, 'all taken but not won');
+  assert.equal(tamper(won, s => { s.size = '__proto__'; }), false);
+  assert.equal(tamper(won, s => { s.cards[0].id = ['AS']; }), false);
+  assert.equal(tamper(won, s => { s.cards[0].at = 'taken'; s.taken = 1; s.turns = 1; }), false, 'half a pair taken');
+  for (const bad of [null, 1, 'x', [], {}, { v: 1 }]) assert.equal(B.validState(bad), false);
+});
+
+test('a deck of non-string ids is refused', () => {
+  assert.throws(() => B.newGame({ size: 'easy', deck: EASY.map(x => [x]) }), /deck/);
+});

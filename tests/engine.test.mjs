@@ -119,14 +119,14 @@ test('clearing the board wins with turns, stars and the best streak; nothing aft
   assert.throws(() => B.act(state, HIDE), /waiting for won/);
 });
 
-test('stars: 3 at <= 1.5 x pairs, 2 at <= 2.2 x pairs, else 1', () => {
-  const st = easy(); // 8 pairs: 12 turns -> 3, 17 -> 2 (17.6), 18 -> 1
+test('stars: 3 at <= 1.75 x pairs, 2 at <= 2.5 x pairs, else 1', () => {
+  const st = easy(); // 8 pairs: 14 / 20
   const at = turns => B.stars({ ...st, turns });
-  assert.equal(at(8), 3); assert.equal(at(12), 3); assert.equal(at(13), 2);
-  assert.equal(at(17), 2); assert.equal(at(18), 1);
-  const classic = B.newGame({ size: 'classic' }); // 26 pairs: 39 / 57.2
-  assert.equal(B.stars({ ...classic, turns: 39 }), 3); assert.equal(B.stars({ ...classic, turns: 40 }), 2);
-  assert.equal(B.stars({ ...classic, turns: 57 }), 2); assert.equal(B.stars({ ...classic, turns: 58 }), 1);
+  assert.equal(at(8), 3); assert.equal(at(14), 3); assert.equal(at(15), 2);
+  assert.equal(at(20), 2); assert.equal(at(21), 1);
+  const classic = B.newGame({ size: 'classic' }); // 26 pairs: 45.5 / 65
+  assert.equal(B.stars({ ...classic, turns: 45 }), 3); assert.equal(B.stars({ ...classic, turns: 46 }), 2);
+  assert.equal(B.stars({ ...classic, turns: 65 }), 2); assert.equal(B.stars({ ...classic, turns: 66 }), 1);
 });
 
 test('the state survives a JSON round trip mid-game and plays on the same', () => {

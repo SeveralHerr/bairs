@@ -58,10 +58,11 @@ function pending(st) {
   return { type: 'flip', options: st.cards.map((c, i) => c.at === 'down' ? i : -1).filter(i => i >= 0) };
 }
 
-// House scoring: 3 stars at turns <= 1.5 x pairs, 2 at <= 2.2 x pairs, else 1.
+// House scoring: 3 stars at turns <= 1.75 x pairs, 2 at <= 2.5 x pairs, else 1
+// (a perfect memory averages 1.5 x pairs in the sim, so 3 stars stays reachable on an unlucky deal).
 function stars(st) {
   const p = pairs(st);
-  return st.turns <= 1.5 * p ? 3 : st.turns <= 2.2 * p ? 2 : 1;
+  return st.turns <= 1.75 * p ? 3 : st.turns <= 2.5 * p ? 2 : 1;
 }
 
 function act(state, action) {

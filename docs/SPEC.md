@@ -35,7 +35,8 @@ Install app. Rules follow Concentration (Bicycle's rules page), played solo.
   the two down, then flips the new one), or auto-hide after 1.6 s. Labelled in How to play.
 - Score: **turns** (one turn = two cards turned up) and **time**. Best turns and best time are kept
   per board size. Perfect-memory floor = pairs count; a star line on the win screen: 3 stars at
-  turns <= 1.5 x pairs, 2 at <= 2.2 x, else 1 (house scoring, labelled as such).
+  turns <= 1.75 x pairs, 2 at <= 2.5 x, else 1 (house scoring, labelled as such). Retuned from
+  1.5 / 2.2 after the sim: a perfect memory averages 1.5 x pairs, so 1.5 failed half of perfect games.
 - Streak: consecutive matches in a row are counted (juice only: a growing chime/pop, "x3" flash on
   the card pair). Not part of the score.
 - Validation Loop: one `index.html`, so the 3 polish rounds run in one lane, in sequence.
@@ -84,6 +85,12 @@ perfect memory): every step card conservation (down + up + taken = size), `up.le
 count even and every taken pair same rank, perfect player finishes in `pairs <= turns <= 2*pairs`
 (a turn takes at most one pair, so `pairs` is the floor), random player always finishes, determinism
 (same seed + actions = same state).
+
+## As built (engine lane)
+
+- `taken` counts cards, not pairs (UI shows `taken / 2`). `seed` defaults to 1: the UI passes a real seed.
+- A match moves the pair to `taken` in the same `act`; events `flip` then `match`.
+- A miss resets `streak` to 0, `bestStreak` kept. Sim: 2000 games in ~1.2 s.
 
 ## Teaching and feel (Impress the User)
 

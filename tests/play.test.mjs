@@ -45,9 +45,11 @@ test('Play deals a face-down medium board with two score boxes and nothing a rea
   const { ctx, page, errors } = await open();
   assert.ok(await page.locator('#title').isVisible());
   assert.ok(await page.locator('#contBtn').isHidden(), 'nothing to continue yet');
+  assert.ok(await page.locator('#app').evaluate(e => e.classList.contains('fresh')), 'no empty 0/0 score boxes behind the first title');
   assert.match(await page.locator('#sizeSeg [data-size="medium"]').getAttribute('class'), /\bon\b/, 'Medium is the default');
   await page.click('#playBtn');
   assert.ok(await page.locator('#title').isHidden());
+  assert.ok(!(await page.locator('#app').evaluate(e => e.classList.contains('fresh'))), 'the score boxes come in with the game');
   const s = await state(page);
   assert.equal(s.size, 'medium');
   assert.equal(s.cards.length, 24);

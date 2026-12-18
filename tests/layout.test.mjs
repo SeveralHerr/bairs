@@ -153,3 +153,49 @@ test('the win screen and title fit a small phone held either way', async () => {
     await ctx.close();
   }
 });
+
+// Every face of the pack, turned up on a classic board: a roomy card (desktop) is a classic face with
+// both corner indices, its pips laid out like a real pack and clear of the indices, an Ace with its
+// ornament and a court figure; a small card (a phone) falls back to one corner index and one pip.
+test('card faces: classic pips and both indices on roomy cards, one big pip on small cards, all inside the card', async () => {
+  for (const [w, h, roomy] of [[1280, 800, true], [390, 844, false], [844, 390, false]]) {
+    const { ctx, page, errors } = await open(w, h, { size: 'classic' });
+    const faces = await page.evaluate(() => {
+      const B = window.Bairs, deck = B.SUITS.flatMap(s => B.RANKS.map(r => r + s));
+      window.__bairs.instant = true; window.__bairs.newGame({ size: 'classic', seed: 1, deck }); window.__bairs.instant = false;
+      const vis = e => !!e && getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0;
+      const box = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; };
+      return [...document.querySelectorAll('#grid .card')].map((c, i) => {
+        c.classList.add('up'); c.querySelector('.in').style.transition = 'none';
+        const f = c.querySelector('.f'), [c1, c2] = f.querySelectorAll('.c');
+        const pips = [...f.querySelectorAll('.pips i')].filter(vis).map(box);
+        return { id: deck[i], w: f.getBoundingClientRect().width, f: box(f), c1: box(c1), c2: vis(c2) ? box(c2) : null, pips,
+          mid: vis(f.querySelector('.m')), orn: vis(f.querySelector('.orn')), two: vis(f.querySelector('.fc .two')), one: vis(f.querySelector('.fc .one')) };
+      });
+    });
+    const inside = (a, f) => a.x >= f.x - 0.5 && a.r <= f.r + 0.5 && a.y >= f.y - 0.5 && a.b <= f.b + 0.5;
+    const apart = (a, b) => a.r <= b.x + 0.5 || b.r <= a.x + 0.5 || a.b <= b.y + 0.5 || b.b <= a.y + 0.5;
+    for (const c of faces) {
+      const rank = c.id.slice(0, -1), label = `${w}x${h} ${c.id} (${Math.round(c.w)}px)`;
+      assert.ok(inside(c.c1, c.f), `${label}: the corner index fits`);
+      if (roomy) {
+        assert.ok(c.c2 && inside(c.c2, c.f), `${label}: the upside-down corner index shows`);
+        if (/^\d+$/.test(rank)) {
+          assert.equal(c.pips.length, +rank, `${label}: one pip per point`);
+          assert.ok(!c.mid, `${label}: no single big pip`);
+          for (const p of c.pips) {
+            assert.ok(inside(p, c.f), `${label}: a pip spills off the card`);
+            assert.ok(apart(p, c.c1) && apart(p, c.c2), `${label}: a pip runs into a corner index`);
+          }
+        }
+        if (rank === 'A') assert.ok(c.mid && c.orn, `${label}: the Ace has its big pip and ornament`);
+        if ('JQK'.includes(rank)) assert.ok(c.two && !c.one, `${label}: a double-ended court figure`);
+      } else {
+        assert.ok(!c.c2 && c.pips.length === 0, `${label}: a small card keeps to one index`);
+        assert.ok('JQK'.includes(rank) ? c.one : c.mid, `${label}: a small card shows its one pip or figure`);
+      }
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+});
